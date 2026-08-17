@@ -79,7 +79,7 @@ export class CostUsageDatabase {
       ) VALUES (?, ?, ?, ?, ?, ?)
       ON CONFLICT(session_id) DO UPDATE SET
         created_at = excluded.created_at,
-        title = excluded.title,
+        title = COALESCE(excluded.title, session_metadata.title),
         cwd = excluded.cwd,
         parent_session = excluded.parent_session,
         delegation_depth = excluded.delegation_depth
