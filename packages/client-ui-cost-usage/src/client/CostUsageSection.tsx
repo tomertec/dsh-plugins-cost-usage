@@ -3,6 +3,7 @@ import type { CSSProperties, FormEvent } from 'react'
 import type { SnapshotSelectorHook } from '@deepseek-ai/dsh-client-web-react'
 import type { CostUsageController, CostUsageView } from './controller.ts'
 import type { CostUsageLocaleKey } from './locales.ts'
+import { OperationsPanel } from './OperationsPanel.tsx'
 import styles from './CostUsageSection.module.css'
 
 export interface CostUsageSectionInjected {
@@ -121,6 +122,7 @@ export function CostUsageSection(props: CostUsageSectionProps) {
                   <SessionTable controller={controller} view={view} t={t} />
                 </>}
           </>}
+      <OperationsPanel controller={controller} view={view} t={t} />
     </section>
   )
 }

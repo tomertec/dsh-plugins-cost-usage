@@ -296,10 +296,120 @@ button:focus-visible {
   to { background-position: -220% 0; }
 }
 
+.operations {
+  display: grid;
+  gap: 16px;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: 12px;
+  padding: 16px;
+  background: var(--dsw-alias-bg-layer-1);
+}
+
+.operations h3,
+.operationSection h4 {
+  margin: 0;
+}
+
+.operationSection {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.8fr) minmax(300px, 1.5fr) auto;
+  align-items: center;
+  gap: 16px;
+  border-top: 1px solid var(--dsw-alias-border-l1);
+  padding-top: 16px;
+}
+
+.operationSection p,
+.muted {
+  margin: 5px 0 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.backfillStats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.backfillStats > div {
+  display: grid;
+  gap: 4px;
+  border-radius: 8px;
+  padding: 9px 10px;
+  background: var(--dsw-alias-bg-layer-2);
+}
+
+.backfillStats span,
+.rule small {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 10px;
+}
+
+.backfillStats strong {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pricingForm {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(3, minmax(130px, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+
+.ruleList {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 8px;
+}
+
+.rule {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--dsw-alias-bg-base);
+}
+
+.rule strong,
+.rule small {
+  display: block;
+}
+
+.rule small {
+  margin-top: 4px;
+}
+
+.rule button {
+  border: 0;
+  padding: 6px 8px;
+  background: transparent;
+  color: var(--dsw-alias-state-error-primary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.inlineError {
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-state-error-primary);
+  font-size: 12px;
+}
+
 @media (max-width: 900px) {
   .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid { grid-template-columns: 1fr; }
+  .operationSection { grid-template-columns: 1fr; align-items: stretch; }
+  .pricingForm { grid-template-columns: repeat(2, minmax(130px, 1fr)); }
 }
 
 @media (max-width: 560px) {
@@ -309,4 +419,6 @@ button:focus-visible {
   .primaryButton,
   .secondaryButton { width: 100%; }
   .metric { min-height: 76px; }
+  .pricingForm,
+  .backfillStats { grid-template-columns: 1fr; }
 }
