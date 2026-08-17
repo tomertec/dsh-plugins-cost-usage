@@ -3,6 +3,7 @@
   "compilerOptions": {
     "noEmit": true,
     "rewriteRelativeImportExtensions": false,
+    "jsx": "react-jsx",
     "types": ["node", "react", "react-dom"]
   },
   "include": [
