@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rewriteRelativeImportExtensions": false,
+    "types": ["node", "react", "react-dom"]
+  },
+  "include": [
+    "build/tsdown.client.ts",
+    "packages/client-ui-cost-usage/src/**/*.ts",
+    "packages/client-ui-cost-usage/src/**/*.tsx",
+    "packages/client-ui-cost-usage/src/css-modules.d.ts",
+    "packages/client-ui-cost-usage/tests/**/*.ts",
+    "packages/client-ui-cost-usage/tests/**/*.tsx",
+    "packages/client-ui-cost-usage/tsdown.config.ts"
+  ],
+  "references": [
+    { "path": "./packages/client-ui-cost-usage" }
+  ]
+}

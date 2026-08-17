@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rewriteRelativeImportExtensions": false,
+    "types": ["node"]
+  },
+  "include": [
+    "build/tsdown.client.ts",
+    "vitest.config.ts",
+    "packages/cost-usage/src/**/*.ts",
+    "packages/cost-usage/tests/**/*.ts",
+    "packages/cost-usage/tsdown.config.ts"
+  ],
+  "references": [
+    { "path": "./packages/cost-usage" }
+  ]
+}
