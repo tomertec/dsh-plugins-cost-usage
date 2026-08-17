@@ -1,10 +1,11 @@
-# Merge these Host-plane rows into the Web profile's cordis.patch.yml.
+# Merge this Host-plane insert into the Web profile's cordis.patch.yml.
 # The ledger is shared across sessions and must not be mounted in an agent preset.
-- id: cost-usage
-  name: '@dsh-plugins/cost-usage'
-  config:
-    autoBackfill: true
-    backfillConcurrency: 4
+- insert:
+    - id: cost-usage
+      name: '@dsh-plugins/cost-usage'
+      config:
+        autoBackfill: true
+        backfillConcurrency: 4
 
-- id: ui-cost-usage
-  name: '@dsh-plugins/client-ui-cost-usage'
+    - id: ui-cost-usage
+      name: '@dsh-plugins/client-ui-cost-usage'

@@ -38,8 +38,8 @@ To create installable archives:
 
 ```powershell
 New-Item -ItemType Directory -Force dist | Out-Null
-pnpm --filter @dsh-plugins/cost-usage pack --pack-destination ../../dist
-pnpm --filter @dsh-plugins/client-ui-cost-usage pack --pack-destination ../../dist
+pnpm --filter @dsh-plugins/cost-usage pack --pack-destination ./dist
+pnpm --filter @dsh-plugins/client-ui-cost-usage pack --pack-destination ./dist
 ```
 
 ## Install into a Web profile
@@ -135,9 +135,9 @@ Open **Data & pricing** and run **Historical backfill**. The status shows scanne
 
 Confirm that both package archives are installed, both composition rows are present, and `dsh --profile web --dump-config` includes them. Restart the existing Web process; a browser refresh alone cannot load a newly installed Client package.
 
-### A build cannot resolve `@dsh-plugins/cost-usage/remote`
+### Typert Remote artifacts are missing from an archive
 
-Build the Host package first so Typert emits `typert.remote-client.*`, then type-check and bundle the Client package. The root `pnpm build` command enforces this order.
+Run `pnpm build` before packing. The Host bundle generates `typert.host.*` and `typert.remote-client.*`; the package `files` allowlist includes those generated contracts.
 
 ### A dollar total seems incomplete
 
