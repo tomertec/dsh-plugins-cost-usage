@@ -15,6 +15,7 @@
     "packages/client-ui-cost-usage/tsdown.config.ts"
   ],
   "references": [
+    { "path": "./packages/typert-protocol-proxy" },
     { "path": "./packages/client-ui-cost-usage" }
   ]
 }

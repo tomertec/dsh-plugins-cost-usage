@@ -4,11 +4,22 @@ import s from '@deepseek-ai/schemastery'
 import { dshHomePath } from '@deepseek-ai/dsh-home-paths'
 import type { Session, SessionEvent, SessionHeader } from '@deepseek-ai/dsh-session'
 import type {} from '@deepseek-ai/dsh-session-title'
-import { TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
+import { Remote, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
 import { CostUsageDatabase } from './database.ts'
 import { foldLiveEvent, foldRouteState, foldSessionEvents } from './collector.ts'
 import type { LiveFoldState } from './collector.ts'
-import type { BackfillStatus, SessionMetadataInput } from './types.ts'
+import { buildCsvExport, buildDashboardReport, buildSessionPage } from './reporting.ts'
+import type {
+  BackfillStatus,
+  CsvExport,
+  DashboardReport,
+  DashboardRequest,
+  PricingRule,
+  PricingRuleInput,
+  SessionMetadataInput,
+  SessionPage,
+  SessionPageRequest,
+} from './types.ts'
 
 export type * from './types.ts'
 export { normalizePricingRule, priceUsage, selectPricingRule } from './pricing.ts'
@@ -74,9 +85,52 @@ export class CostUsageService extends TypertRemoteService {
     if (this.config.autoBackfill) void this.runBackfill().catch(() => undefined)
   }
 
+  /** Summary, trend, and model breakdown for one validated range. */
+  @Remote('dashboard')
+  async dashboard(request: DashboardRequest): Promise<DashboardReport> {
+    return buildDashboardReport(this.requireDatabase(), request)
+  }
+
+  /** Stable paginated session summaries for one validated range. */
+  @Remote('sessions')
+  async sessions(request: SessionPageRequest): Promise<SessionPage> {
+    return buildSessionPage(this.requireDatabase(), request)
+  }
+
+  /** Current pricing rules. */
+  @Remote('pricing')
+  async pricing(): Promise<readonly PricingRule[]> {
+    return this.requireDatabase().listPricingRules()
+  }
+
+  /** Create or replace one exact/wildcard pricing rule. */
+  @Remote('putPricing')
+  async putPricing(request: PricingRuleInput): Promise<PricingRule> {
+    return this.requireDatabase().putPricingRule(request)
+  }
+
+  /** Delete one pricing rule by id. */
+  @Remote('deletePricing')
+  async deletePricing(request: { readonly id: number }): Promise<{ readonly deleted: boolean }> {
+    return Object.freeze({ deleted: this.requireDatabase().deletePricingRule(request.id) })
+  }
+
+  /** Start or join one historical import. */
+  @Remote('backfill')
+  async backfill(): Promise<BackfillStatus> {
+    return this.runBackfill()
+  }
+
   /** Current persisted worker status. */
-  backfillStatus(): BackfillStatus {
+  @Remote('backfillStatus')
+  async backfillStatus(): Promise<BackfillStatus> {
     return this.requireDatabase().getBackfillStatus(this.backfillTail !== undefined)
+  }
+
+  /** CSV export using the same report filter and pricing semantics. */
+  @Remote('exportCsv')
+  async exportCsv(request: DashboardRequest): Promise<CsvExport> {
+    return buildCsvExport(this.requireDatabase(), request)
   }
 
   /** Run or join one bounded historical import. */

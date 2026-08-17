@@ -15,6 +15,11 @@
     "rewriteRelativeImportExtensions": true,
     "exactOptionalPropertyTypes": true,
     "noUncheckedIndexedAccess": true,
+    "ignoreDeprecations": "6.0",
+    "baseUrl": ".",
+    "paths": {
+      "@deepseek-ai/dsh-typert-protocol": ["./packages/typert-protocol-proxy/src/index.ts"]
+    },
     "types": ["node"]
   }
 }

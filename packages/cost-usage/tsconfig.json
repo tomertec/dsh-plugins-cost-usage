@@ -5,5 +5,8 @@
     "outDir": "lib/types",
     "tsBuildInfoFile": "lib/types/.tsbuildinfo"
   },
-  "include": ["src"]
+  "include": ["src"],
+  "references": [
+    { "path": "../typert-protocol-proxy" }
+  ]
 }
