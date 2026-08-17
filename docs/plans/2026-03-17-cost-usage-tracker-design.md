@@ -28,18 +28,18 @@ The backfill worker:
 1. Lists existing sessions through `sessionQuery`.
 2. Reads each complete session event log.
 3. Folds request-context events to identify the provider and model active for each model response.
-4. Imports every `assistant/message` event containing token usage.
+4. Imports provider usage samples from `assistant/chunk` usage records and finalized `assistant/message` events. When both report the same turn/step, the later finalized sample replaces the earlier sample for accounting instead of being counted twice.
 5. Saves resumable progress and processes sessions in bounded batches.
 
 ### Live Collector
 
-The live collector listens to `session/event`, tracks the latest request context for each live session, and inserts completed assistant usage records. Database uniqueness constraints make repeated delivery harmless.
+The live collector listens to `session/event`, tracks the latest request context for each live session, and inserts provider usage samples. Database uniqueness constraints make repeated delivery harmless, while reports select the latest sample for each session/turn/step so provisional chunk usage and finalized message usage are not double-counted.
 
 ### SQLite Ledger
 
 The initial schema contains:
 
-- `usage_events`: session ID, event sequence, timestamp, provider, model, input tokens, output tokens, cache-read tokens, cache-write tokens, and attribution state.
+- `usage_events`: session ID, event sequence, turn, step, sample kind, timestamp, provider, model, input tokens, output tokens, cache-read tokens, cache-write tokens, and attribution state.
 - `pricing_rules`: provider/model match criteria and per-million-token rates for each token bucket.
 - `collector_state`: schema version, backfill status, and resumable progress.
 
@@ -81,7 +81,7 @@ The UI uses DSH Client Slots rather than replacing product-owned layout regions.
 
 ### Historical Import
 
-`sessionQuery.listSessions()` → read each session log → fold request context → normalize usage-bearing assistant events → transactionally insert unseen ledger rows → persist backfill progress.
+`sessionQuery.listSessions()` → read each session log → fold request context → normalize usage-bearing assistant chunk/message samples → transactionally insert unseen ledger rows → persist backfill progress.
 
 ### Live Collection
 
