@@ -14,6 +14,7 @@ export type * from './types.ts'
 export { normalizePricingRule, priceUsage, selectPricingRule } from './pricing.ts'
 export { foldLiveEvent, foldRouteState, foldSessionEvents } from './collector.ts'
 export { CostUsageDatabase } from './database.ts'
+export { buildCsvExport, buildDashboardReport, buildSessionPage, validateReportFilter } from './reporting.ts'
 
 export interface Config {
   readonly databasePath?: string

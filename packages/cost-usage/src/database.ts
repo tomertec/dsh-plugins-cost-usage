@@ -4,8 +4,10 @@ import type { DatabaseSync, StatementSync } from 'node:sqlite'
 import { normalizePricingRule } from './pricing.ts'
 import type {
   BackfillStatus,
+  GroupedUsage,
   PricingRule,
   PricingRuleInput,
+  ReportFilter,
   SessionMetadataInput,
   UsageEventInput,
 } from './types.ts'
@@ -25,6 +27,19 @@ interface PricingRow {
   cache_read_usd_per_million: number | null
   cache_write_usd_per_million: number | null
   updated_at: number
+}
+interface GroupedUsageRow {
+  date: string
+  session_id: string
+  title: string | null
+  session_created_at: number
+  last_used_at: number
+  provider: string | null
+  model: string | null
+  input_tokens: number
+  output_tokens: number
+  cache_read_tokens: number
+  cache_write_tokens: number
 }
 interface BackfillRow {
   last_started_at: number | null
@@ -152,6 +167,64 @@ export class CostUsageDatabase {
   countUsage(): number {
     const row = this.db.prepare('SELECT COUNT(*) AS count FROM usage_events').get() as unknown as CountRow
     return row.count
+  }
+
+  /** Return canonical latest-per-step usage grouped for report folding. */
+  queryGroupedUsage(filter: ReportFilter): readonly GroupedUsage[] {
+    const clauses = ['ranked.rn = 1', 'ranked.event_time >= ?', 'ranked.event_time < ?']
+    const parameters: Array<string | number> = [filter.startTime, filter.endTime]
+    if (filter.provider !== undefined) {
+      clauses.push('ranked.provider = ?')
+      parameters.push(filter.provider)
+    }
+    if (filter.model !== undefined) {
+      clauses.push('ranked.model = ?')
+      parameters.push(filter.model)
+    }
+    if (filter.sessionId !== undefined) {
+      clauses.push('ranked.session_id = ?')
+      parameters.push(filter.sessionId)
+    }
+    const rows = this.db.prepare(`
+      WITH ranked AS (
+        SELECT usage_events.*,
+               ROW_NUMBER() OVER (
+                 PARTITION BY session_id, turn, step ORDER BY event_seq DESC
+               ) AS rn
+        FROM usage_events
+      )
+      SELECT
+        strftime('%Y-%m-%d', ranked.event_time / 1000, 'unixepoch') AS date,
+        ranked.session_id,
+        metadata.title,
+        metadata.created_at AS session_created_at,
+        MAX(ranked.event_time) AS last_used_at,
+        ranked.provider,
+        ranked.model,
+        SUM(ranked.input_tokens) AS input_tokens,
+        SUM(ranked.output_tokens) AS output_tokens,
+        SUM(ranked.cache_read_tokens) AS cache_read_tokens,
+        SUM(ranked.cache_write_tokens) AS cache_write_tokens
+      FROM ranked
+      JOIN session_metadata AS metadata ON metadata.session_id = ranked.session_id
+      WHERE ${clauses.join(' AND ')}
+      GROUP BY date, ranked.session_id, metadata.title, metadata.created_at,
+               ranked.provider, ranked.model
+      ORDER BY date, ranked.session_id, ranked.provider, ranked.model
+    `).all(...parameters) as unknown as GroupedUsageRow[]
+    return Object.freeze(rows.map(row => Object.freeze({
+      date: row.date,
+      sessionId: row.session_id,
+      title: row.title,
+      sessionCreatedAt: row.session_created_at,
+      lastUsedAt: row.last_used_at,
+      provider: row.provider,
+      model: row.model,
+      inputTokens: row.input_tokens,
+      outputTokens: row.output_tokens,
+      cacheReadTokens: row.cache_read_tokens,
+      cacheWriteTokens: row.cache_write_tokens,
+    })))
   }
 
   listPricingRules(): readonly PricingRule[] {
