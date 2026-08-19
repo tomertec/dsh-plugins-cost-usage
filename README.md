@@ -142,3 +142,7 @@ Run `pnpm build` before packing. The Host bundle generates `typert.host.*` and `
 ### A dollar total seems incomplete
 
 Check **Pricing coverage**. Known cost sums only buckets with configured rates. Uncovered token counts remain visible and are never assigned a zero price.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
